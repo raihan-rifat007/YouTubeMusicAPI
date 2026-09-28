@@ -2,27 +2,6 @@ import { json, error, corsHeaders } from "../helpers/response.ts";
 import { fetchFromPiped, fetchFromInvidious } from "../services/streaming.ts";
 import type { YTMusic } from "../services/ytmusic.ts";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ROOT CAUSE OF JSON DOWNLOAD BUG
-// ─────────────────────────────────────────────────────────────────────────────
-// Old code path when Piped+Invidious both failed:
-//   → return json({ success:false, error:"..." }, 404)      ← JSON body
-//   → browser receives application/json
-//   → Chrome ignores a.download extension, saves as "Song.json"
-//
-// Old code path when upstream returned an error page:
-//   → audioRes.body piped directly (no Content-Type validation)
-//   → upstream returned text/html or application/json error
-//   → browser saved an HTML/JSON file named "Song.webm"
-//
-// FIX STRATEGY (3 layers):
-//   1. cobalt.tools  → redirect 302 to MP3 tunnel URL
-//   2. Piped         → redirect 302 to best audio stream URL
-//   3. Invidious     → redirect 302 to /latest_version (itag=140, m4a)
-//   Client (ui.html) uses fetch()+blob()+createObjectURL() so the
-//   a.download="Song.mp3" filename is ALWAYS honoured regardless of CORS.
-// ─────────────────────────────────────────────────────────────────────────────
-
 const INVIDIOUS_FALLBACKS = [
   "https://y.com.sb",
   "https://inv.tux.pizza",
@@ -56,9 +35,9 @@ async function tryCobalt(id: string): Promise<string | null> {
     });
     if (!res.ok) return null;
     const data = await res.json();
-    // cobalt returns { status: "tunnel"|"redirect"|"picker"|"error", url?: string }
+    
     if (data.url && (data.status === "tunnel" || data.status === "redirect")) return data.url;
-    // picker mode: use first audio item
+    
     if (data.status === "picker" && Array.isArray(data.picker)) {
       const audio = data.picker.find((p: any) => p.type === "audio") || data.picker[0];
       if (audio?.url) return audio.url;
@@ -84,8 +63,8 @@ async function tryPipedUrl(id: string): Promise<string | null> {
 }
 
 async function tryInvidiousUrl(id: string): Promise<string | null> {
-  // itag 140 = audio/mp4 (m4a) 128kbps — most widely available
-  // itag 251 = audio/webm (opus) 160kbps — better quality, try second
+  
+  
   const itags = [140, 251, 250];
   for (const instance of INVIDIOUS_FALLBACKS) {
     for (const itag of itags) {
@@ -113,7 +92,7 @@ export async function handleDownload(searchParams: URLSearchParams): Promise<Res
   const title = searchParams.get("title") || "audio";
   if (!id) return error("Please provide a video ID to download.");
 
-  // ── Layer 1: cobalt.tools (MP3, highest quality) ──────────────────────────
+  
   const cobaltUrl = await tryCobalt(id);
   if (cobaltUrl) {
     return new Response(null, {
@@ -126,7 +105,7 @@ export async function handleDownload(searchParams: URLSearchParams): Promise<Res
     });
   }
 
-  // ── Layer 2: Piped stream URL ─────────────────────────────────────────────
+  
   const pipedUrl = await tryPipedUrl(id);
   if (pipedUrl) {
     return new Response(null, {
@@ -139,7 +118,7 @@ export async function handleDownload(searchParams: URLSearchParams): Promise<Res
     });
   }
 
-  // ── Layer 3: Invidious /latest_version (m4a / webm fallback) ─────────────
+  
   const invUrl = await tryInvidiousUrl(id);
   if (invUrl) {
     return new Response(null, {
@@ -152,8 +131,8 @@ export async function handleDownload(searchParams: URLSearchParams): Promise<Res
     });
   }
 
-  // ── All sources failed ────────────────────────────────────────────────────
-  // Return 503 JSON — the client (fetchBlob) catches !res.ok and shows error toast
+  
+  
   return json({
     success: false,
     error: "All audio sources failed. cobalt.tools, Piped, and Invidious are all unavailable right now. Please try again in a few minutes.",
