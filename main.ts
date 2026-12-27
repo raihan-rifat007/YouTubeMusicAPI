@@ -35,7 +35,7 @@ async function handler(req: Request): Promise<Response> {
       } catch { return new Response("Logo not found", { status: 404 }); }
     }
     if (pathname === "/favicon.ico") return new Response(null, { status: 204 });
-    if (pathname === "/health") return json({ status: "ok", version: "2.1.0" });
+    if (pathname === "/health") return json({ status: "ok", version: "7.0.0" });
     if (pathname === "/api/search") return await handleSearch(req, searchParams, ytmusic, youtubeSearch);
     if (pathname === "/api/search/suggestions") return await handleSearchSuggestions(searchParams, ytmusic, youtubeSearch);
     if (pathname === "/api/yt_search") return await handleYTSearch(searchParams, youtubeSearch);
@@ -59,6 +59,6 @@ async function handler(req: Request): Promise<Response> {
 }
 
 const PORT = parseInt(Deno.env.get("PORT") || "8000");
-console.log(`YouTube API v2.1.0 running on http://localhost:${PORT}`);
+console.log(`YouTube API v7.0.0 running on http://localhost:${PORT}`);
 Deno.serve({ port: PORT }, handler);
 

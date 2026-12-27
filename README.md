@@ -9,7 +9,6 @@
 [![Deno](https://img.shields.io/badge/Deno-2.0+-000?logo=deno&logoColor=white&style=flat-square)](https://deno.land)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white&style=flat-square)](https://www.typescriptlang.org)
 [![Deploy](https://img.shields.io/badge/Deno_Deploy-Live-00C4B4?logo=deno&style=flat-square)](https://deno.com/deploy)
-[![License](https://img.shields.io/github/license/raihan-rifat007/YouTube-API?style=flat-square)](LICENSE)
 [![Version](https://img.shields.io/badge/version-7.0.0-white?style=flat-square)](deno.json)
 
 <br/>
@@ -188,8 +187,8 @@ No Node.js. No npm. No build step.
 
 ```bash
 # Clone
-git clone https://github.com/raihan-rifat007/YouTube-API.git
-cd YouTube-API
+git clone https://github.com/raihan-rifat007/YouTubeMusicAPI.git
+cd YouTubeMusicAPI
 
 # Cache dependencies
 deno cache main.ts
@@ -526,8 +525,8 @@ PORT=8001 deno task start
 
 ```bash
 # Fork → clone
-git clone https://github.com/your-fork/YouTube-API.git
-cd YouTube-API
+git clone https://github.com/your-fork/YouTubeMusicAPI.git
+cd YouTubeMusicAPI
 
 # Branch
 git checkout -b feat/your-feature
